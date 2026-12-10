@@ -37,6 +37,16 @@
     G.p0 = { x: G.gx + (AR ? 1 : 1) * G.W * (mobile ? .24 : .26), y: G.H * (mobile ? .02 : .1) };
     G.p1 = { x: G.gx - G.gW * .08, y: G.gTop - G.H * (mobile ? .1 : .13) };
     G.p2 = { x: G.gx + G.W * (mobile ? .4 : .5), y: -G.H * .95 };   // leaves the frame completely
+    // Phones: fit the guests photo between the header and the last beat's text, centred in that room
+    if (P.guests) {
+      if (mobile) {
+        var st = P.steps[P.steps.length - 1], tf = st.style.transform; st.style.transform = 'none';
+        var textTop = st.getBoundingClientRect().top - a.top; st.style.transform = tf;
+        var room = Math.max(120, textTop - 14), h = Math.min(G.W * 1.1 * .4823, room);
+        P.guests.style.width = (h / .4823).toFixed(1) + 'px';
+        P.guests.style.bottom = (G.H - textTop + 14 + (room - h) / 2).toFixed(1) + 'px';
+      } else { P.guests.style.width = ''; P.guests.style.bottom = ''; }
+    }
   }
   function drawPour(p) {
     var move = ease(ramp(p, .1, .32));          // carton travels to the glass and tips
@@ -331,6 +341,7 @@
   function resize() { if (pour) measurePour(); request(); auto.rebuild(); }
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
   window.addEventListener('load', resize);
   var cartonImg = pour && P.cp.querySelector('img');
   if (cartonImg && !cartonImg.complete) cartonImg.addEventListener('load', resize);

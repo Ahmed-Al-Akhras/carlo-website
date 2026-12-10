@@ -405,3 +405,18 @@ html:not(.js) .fl-desc { grid-area: auto; }
 /* Header quote button: white text on dark green over the light/coloured scenes */
 .nav[data-theme="light"] .pill, .nav[data-theme="gold"] .pill { background: #10291c; color: #fff; }
 .nav[data-theme="light"] .pill:hover, .nav[data-theme="gold"] .pill:hover { background: #1d4430; }
+/* Mobile polish: quote headline in two lines, cartons peek above the chat instead of covering it */
+@media (max-width: 860px) {
+  .contact h2 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
+  .chat-wrap { width: min(360px, 92%); padding-top: 64px; padding-bottom: 0; }
+  .chat-cartons, [dir="rtl"] .chat-cartons { inset: 0 auto auto 50%; transform: translateX(-50%); }
+  .chat-cartons img { height: 96px; margin-inline-start: -22px; }
+  .chat-cartons img:nth-child(2) { height: 112px; }
+  .chat, [dir="ltr"] .chat { transform: none; }
+  .chat-wrap figcaption { margin-top: 16px; }
+}
+
+/* Phones: the table fades into the background instead of ending in a hard line */
+@media (max-width: 860px) {
+  .guests { -webkit-mask-image: linear-gradient(#000 74%, transparent 98%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(#000 74%, transparent 98%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+}
