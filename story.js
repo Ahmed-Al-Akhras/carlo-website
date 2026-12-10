@@ -24,7 +24,7 @@
   var P = pour && {
     art: pour.querySelector('.art'), cp: pour.querySelector('.cp'), glass: pour.querySelector('.glass'),
     liq: pour.querySelector('.liq'), stream: pour.querySelector('.stream'), splash: pour.querySelector('.splash'),
-    steps: pour.querySelectorAll('.step'), word: pour.querySelector('.bgword'), floats: pour.querySelectorAll('.float')
+    steps: pour.querySelectorAll('.step'), guests: pour.querySelector('.guests'), word: pour.querySelector('.bgword'), floats: pour.querySelectorAll('.float')
   };
   var G = {};
   function measurePour() {
@@ -36,7 +36,7 @@
     // pivot = carton's top-centre (its spout). Start upright beside the glass, then hang over it to pour.
     G.p0 = { x: G.gx + (AR ? 1 : 1) * G.W * (mobile ? .24 : .26), y: G.H * (mobile ? .02 : .1) };
     G.p1 = { x: G.gx - G.gW * .08, y: G.gTop - G.H * (mobile ? .1 : .13) };
-    G.p2 = { x: G.gx + G.W * (mobile ? .3 : .34), y: -G.H * .05 };
+    G.p2 = { x: G.gx + G.W * (mobile ? .4 : .5), y: -G.H * .95 };   // leaves the frame completely
   }
   function drawPour(p) {
     var move = ease(ramp(p, .1, .32));          // carton travels to the glass and tips
@@ -47,6 +47,7 @@
     var ang = lerp(lerp(-6, -128, move), -24, back);
     var x = lerp(lerp(G.p0.x, G.p1.x, move), G.p2.x, back), y = lerp(lerp(G.p0.y, G.p1.y, move), G.p2.y, back);
     P.cp.style.transform = 'translate3d(' + (x - G.cw / 2) + 'px,' + y + 'px,0) rotate(' + ang + 'deg)';
+    P.cp.style.opacity = (1 - ramp(p, .9, .97)).toFixed(3);
 
     var inner = G.gH * .96, surface = G.gTop + G.gH - inner * fill - 4;
     var top = G.p1.y + 6, len = Math.max(0, surface - top);
@@ -60,8 +61,18 @@
     P.art.classList.toggle('pouring', grow >= 1 && cut < .5);
     P.liq.style.transform = 'translateY(' + ((1 - fill) * 100) + '%)';
 
+    // payoff: the full glass makes way for the guests raising theirs
+    var away = ease(ramp(p, .8, .9)), meet = ease(ramp(p, .82, .96));
+    P.glass.style.opacity = (1 - away).toFixed(3);
+    P.glass.style.transform = 'translateY(' + (away * 40).toFixed(1) + 'px) scale(' + (1 - away * .12).toFixed(3) + ')';
+    if (P.guests) {
+      P.guests.style.opacity = meet.toFixed(3);
+      P.guests.style.transform = 'translate3d(-50%,' + ((1 - meet) * 22).toFixed(2) + '%,0) scale(' + (.94 + meet * .06).toFixed(4) + ')';
+    }
+
     // copy: three beats
-    var o = [1 - ramp(p, .16, .24), ramp(p, .3, .38) * (1 - ramp(p, .6, .68)), ramp(p, .72, .8)];
+    // beats hand over without an empty frame
+    var o = [1 - ramp(p, .14, .2), ramp(p, .18, .25) * (1 - ramp(p, .6, .66)), ramp(p, .64, .71)];
     P.steps.forEach(function (s, i) {
       var v = o[i];
       s.style.opacity = v;
@@ -71,6 +82,7 @@
     P.word.style.transform = 'translateX(' + (AR ? 1 : -1) * p * 12 + '%)';
     P.floats.forEach(function (f, i) {
       f.style.transform = 'translate3d(0,' + (-p * (120 + i * 70)) + 'px,0) rotate(' + p * (i % 2 ? -90 : 120) + 'deg)';
+      f.style.opacity = (1 - ramp(p, .84, .94)).toFixed(3);
     });
   }
 
@@ -225,7 +237,7 @@
   } else document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('in'); });
 
   /* ---------- Header theme follows the section under it ---------- */
-  var themed = [[document.getElementById('products'), 'light'], [document.getElementById('contact'), 'gold']];
+  var themed = [[document.getElementById('pour'), 'gold'], [document.getElementById('products'), 'light'], [document.getElementById('contact'), 'gold']];
   function themeNav() {
     var y = nav.getBoundingClientRect().bottom - 20, theme = 'dark';
     themed.forEach(function (t) { if (!t[0]) return; var r = t[0].getBoundingClientRect(); if (r.top <= y && r.bottom > y) theme = t[1]; });
@@ -245,7 +257,7 @@
       var k = [];
       function add(to, move, hold) { k.push({ to: Math.max(0, Math.round(to)), move: move, hold: hold }); }
       add(0, 0, 250);
-      if (pour) add(top(pour) + span(pour), 9000, 700);
+      if (pour) add(top(pour) + span(pour), 9500, 2800);
       if (fl) for (var i = 0; i < tabs.length; i++) add(top(fl) + span(fl) * (i + .5) / tabs.length, i ? 750 : 1300, 1500);
       if (cov) { add(top(cov), 1000, 0); add(top(cov) + span(cov), 6500, 1000); }
       var ab = document.getElementById('about');
