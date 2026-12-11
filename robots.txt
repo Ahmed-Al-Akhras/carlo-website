@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://carloksa.com/sitemap.xml
+Sitemap: https://ahmed-al-akhras.github.io/carlo-website/sitemap.xml
